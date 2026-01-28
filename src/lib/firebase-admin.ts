@@ -4,9 +4,18 @@ let initialized = false;
 
 const ensureInitialized = () => {
   if (!initialized && !admin.apps.length) {
+    // Handle private key - Vercel stores it with literal \n that needs to be converted
+    // The key might come with escaped \\n or literal newlines depending on how it was set
+    let privateKey = process.env.FIREBASE_PRIVATE_KEY || '';
+
+    // Replace escaped newlines with actual newlines
+    if (privateKey.includes('\\n')) {
+      privateKey = privateKey.replace(/\\n/g, '\n');
+    }
+
     const serviceAccount = {
       projectId: process.env.FIREBASE_PROJECT_ID,
-      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+      privateKey: privateKey,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
     };
 
