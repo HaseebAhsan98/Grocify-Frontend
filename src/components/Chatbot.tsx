@@ -5,13 +5,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { ToastContainer } from '@/components/Toast';
 
+interface ProductResult {
+  name: string;
+  newPrice: number;
+  supplier?: string;
+}
+
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'bot';
   timestamp: Date;
-  query?: any;
-  results?: any[];
+  query?: Record<string, unknown>;
+  results?: ProductResult[];
   type?: 'message' | 'query' | 'error';
 }
 
@@ -115,7 +121,7 @@ export const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const executeQuery = async (query: any, collection: string) => {
+  const executeQuery = async (query: Record<string, unknown>, collection: string) => {
     try {
       const token = await user?.getIdToken();
       const response = await fetch('/api/chatbot/execute', {
@@ -212,8 +218,8 @@ export const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose }) => {
               >
                 <div
                   className={`max-w-[80%] rounded-lg px-4 py-2 ${message.sender === 'user'
-                      ? 'bg-green-500 text-white'
-                      : 'bg-gray-100 text-gray-900'
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-100 text-gray-900'
                     }`}
                 >
                   <div className="whitespace-pre-wrap">{message.text}</div>
@@ -222,7 +228,7 @@ export const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose }) => {
                   {message.results && message.results.length > 0 && (
                     <div className="mt-3 space-y-2">
                       <div className="text-xs opacity-75 mb-2">Found {message.results.length} results:</div>
-                      {message.results.slice(0, 3).map((result: any, index: number) => (
+                      {message.results.slice(0, 3).map((result: ProductResult, index: number) => (
                         <div key={index} className="bg-white bg-opacity-20 rounded p-2 text-xs">
                           <div className="font-medium">{result.name}</div>
                           <div className="text-green-200">Rs. {result.newPrice}</div>

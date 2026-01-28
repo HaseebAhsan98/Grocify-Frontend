@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/Layout';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 interface Store {
   id: string;
@@ -42,8 +43,9 @@ export default function StoresPage() {
 
         const data = await response.json();
         setStores(data.stores);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load stores');
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load stores';
+        setError(errorMessage);
       } finally {
         setLoading(false);
       }
@@ -99,10 +101,10 @@ export default function StoresPage() {
                       onClick={() => scrollToLetter(letter)}
                       disabled={!hasStores}
                       className={`w-8 h-8 rounded-md font-medium transition-colors ${hasStores
-                          ? selectedLetter === letter
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700'
-                          : 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                        ? selectedLetter === letter
+                          ? 'bg-green-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700'
+                        : 'bg-gray-50 text-gray-300 cursor-not-allowed'
                         }`}
                     >
                       {letter}
@@ -124,10 +126,11 @@ export default function StoresPage() {
                       className="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer"
                     >
                       <div className="relative h-32 bg-gray-200">
-                        <img
+                        <Image
                           src={store.imageUrl}
                           alt={store.name}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                         />
 
                       </div>

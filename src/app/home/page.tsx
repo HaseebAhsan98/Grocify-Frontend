@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/Layout';
 import { AddToList } from '@/components/AddToList';
+import Image from 'next/image';
 
 interface Product {
   id: string;
@@ -17,7 +18,7 @@ interface Product {
   subCategory: string;
   discount: number;
   supplier: string;
-  createdAt: any;
+  createdAt: Date | { toDate: () => Date };
   url: string;
 }
 
@@ -82,8 +83,9 @@ export default function HomePage() {
       }
 
       setPagination(data.pagination);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load products');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load products';
+      setError(errorMessage);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -92,6 +94,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const handleLoadMore = () => {
@@ -130,10 +133,11 @@ export default function HomePage() {
                     className="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-300"
                   >
                     <div className="relative h-40 bg-gray-100">
-                      <img
+                      <Image
                         src={product.imageUrl}
                         alt={product.name}
-                        className="w-full h-full object-contain p-2"
+                        fill
+                        className="object-contain p-2"
                       />
                       {product.discount > 0 && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">

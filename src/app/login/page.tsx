@@ -29,8 +29,9 @@ export default function LoginPage() {
     try {
       await login(data.email, data.password);
       router.push('/home');
-    } catch (error: any) {
-      setError(error.message || 'Failed to log in');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to log in';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -43,8 +44,9 @@ export default function LoginPage() {
     try {
       await loginWithGoogle();
       router.push('/home');
-    } catch (error: any) {
-      setError(error.message || 'Failed to log in with Google');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to log in with Google';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -77,11 +79,10 @@ export default function LoginPage() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.email
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:z-10 sm:text-sm ${errors.email
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Email address"
                 {...register('email')}
               />
@@ -97,11 +98,10 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 autoComplete="current-password"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.password
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:z-10 sm:text-sm ${errors.password
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Password"
                 {...register('password')}
               />

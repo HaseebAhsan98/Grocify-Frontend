@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+// No React hooks needed - purely a presentation component
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -60,7 +60,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const typeStyles = getTypeStyles();
 
   return (
-    <div 
+    <div
       className="fixed inset-0 flex items-center justify-center z-50"
       style={{
         backgroundColor: 'rgba(0, 0, 0, 0.1)',

@@ -28,8 +28,9 @@ export default function VerifyEmailPage() {
     try {
       await sendEmailVerification(user);
       setMessage('Verification email sent! Please check your inbox.');
-    } catch (error: any) {
-      setMessage(error.message || 'Failed to send verification email');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to send verification email';
+      setMessage(errorMessage);
     } finally {
       setResending(false);
     }
@@ -69,7 +70,7 @@ export default function VerifyEmailPage() {
             Verify your email
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            We've sent a verification email to:
+            We&apos;ve sent a verification email to:
           </p>
           <p className="mt-1 text-sm font-medium text-gray-900">{user.email}</p>
         </div>
@@ -92,7 +93,7 @@ export default function VerifyEmailPage() {
             <div className="ml-3 flex-1">
               <p className="text-sm text-blue-700">
                 Please check your email and click the verification link to continue.
-                Don't forget to check your spam folder!
+                Don&apos;t forget to check your spam folder!
               </p>
             </div>
           </div>
@@ -136,7 +137,7 @@ export default function VerifyEmailPage() {
             }}
             className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
           >
-            I've verified my email
+            I&apos;ve verified my email
           </button>
 
           <button

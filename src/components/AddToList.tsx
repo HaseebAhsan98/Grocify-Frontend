@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { ToastContainer } from './Toast';
@@ -10,8 +10,8 @@ interface List {
   name: string;
   description: string;
   productCount: number;
-  createdAt: any;
-  updatedAt: any;
+  createdAt: Date | { toDate: () => Date };
+  updatedAt: Date | { toDate: () => Date };
 }
 
 interface Product {
@@ -98,8 +98,9 @@ export const AddToList: React.FC<AddToListProps> = ({ product, onSuccess }) => {
 
       // Refresh lists to update product counts
       await fetchLists();
-    } catch (error: any) {
-      showError(error.message || 'Failed to add product to list');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to add product to list';
+      showError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -137,8 +138,9 @@ export const AddToList: React.FC<AddToListProps> = ({ product, onSuccess }) => {
       setNewListName('');
       setNewListDescription('');
       setShowCreateForm(false);
-    } catch (error: any) {
-      showError(error.message || 'Failed to create list');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to create list';
+      showError(errorMessage);
     } finally {
       setCreatingList(false);
     }

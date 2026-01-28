@@ -29,8 +29,9 @@ export default function SignupPage() {
     try {
       await signup(data.email, data.password, data.name);
       router.push('/verify-email');
-    } catch (error: any) {
-      setError(error.message || 'Failed to create account');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to create account';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -43,8 +44,9 @@ export default function SignupPage() {
     try {
       await loginWithGoogle();
       router.push('/home');
-    } catch (error: any) {
-      setError(error.message || 'Failed to sign up with Google');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to sign up with Google';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -77,11 +79,10 @@ export default function SignupPage() {
                 id="name"
                 type="text"
                 autoComplete="name"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.name
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:z-10 sm:text-sm ${errors.name
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Full name"
                 {...register('name')}
               />
@@ -97,11 +98,10 @@ export default function SignupPage() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.email
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 focus:outline-none focus:z-10 sm:text-sm ${errors.email
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Email address"
                 {...register('email')}
               />
@@ -117,11 +117,10 @@ export default function SignupPage() {
                 id="password"
                 type="password"
                 autoComplete="new-password"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.password
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 focus:outline-none focus:z-10 sm:text-sm ${errors.password
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Password"
                 {...register('password')}
               />
@@ -137,11 +136,10 @@ export default function SignupPage() {
                 id="confirmPassword"
                 type="password"
                 autoComplete="new-password"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:z-10 sm:text-sm ${
-                  errors.confirmPassword
+                className={`appearance-none rounded-none relative block w-full px-3 py-2 border placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:z-10 sm:text-sm ${errors.confirmPassword
                     ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
-                }`}
+                  }`}
                 placeholder="Confirm password"
                 {...register('confirmPassword')}
               />

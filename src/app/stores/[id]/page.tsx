@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/Layout';
 import { AddToList } from '@/components/AddToList';
+import Image from 'next/image';
 
 interface Product {
   id: string;
@@ -111,8 +112,9 @@ export default function StoreDetailPage() {
         }
 
         setPagination(productsData.pagination);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load data');
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load data';
+        setError(errorMessage);
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -120,6 +122,7 @@ export default function StoreDetailPage() {
     };
 
     fetchStoreAndProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, storeId]);
 
   const handleFollowToggle = async () => {
@@ -144,7 +147,7 @@ export default function StoreDetailPage() {
       const data = await response.json();
       setIsFollowing(data.isFollowing);
       setFollowers(data.followers);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Follow error:', err);
     } finally {
       setFollowLoading(false);
@@ -218,8 +221,9 @@ export default function StoreDetailPage() {
       }
 
       setPagination(productsData.pagination);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load data');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load data';
+      setError(errorMessage);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -244,9 +248,11 @@ export default function StoreDetailPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   {storeImage && (
-                    <img
+                    <Image
                       src={storeImage}
                       alt={storeName}
+                      width={64}
+                      height={64}
                       className="h-16 w-16 rounded-lg object-cover"
                     />
                   )}
@@ -267,8 +273,8 @@ export default function StoreDetailPage() {
                   onClick={handleFollowToggle}
                   disabled={followLoading}
                   className={`px-6 py-2 rounded-md font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${isFollowing
-                      ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      : 'bg-green-600 text-white hover:bg-green-700'
+                    ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    : 'bg-green-600 text-white hover:bg-green-700'
                     }`}
                 >
                   {followLoading ? 'Loading...' : isFollowing ? 'Following' : 'Follow'}
@@ -283,10 +289,11 @@ export default function StoreDetailPage() {
                   className="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-300"
                 >
                   <div className="relative h-40 bg-gray-100">
-                    <img
+                    <Image
                       src={product.imageUrl}
                       alt={product.name}
-                      className="w-full h-full object-contain p-2"
+                      fill
+                      className="object-contain p-2"
                     />
                     {product.discount > 0 && (
                       <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">

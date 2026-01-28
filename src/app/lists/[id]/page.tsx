@@ -5,16 +5,16 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/Layout';
-import { AddToList } from '@/components/AddToList';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import Image from 'next/image';
 
 interface List {
   id: string;
   name: string;
   description: string;
   productCount: number;
-  createdAt: any;
-  updatedAt: any;
+  createdAt: Date | { toDate: () => Date };
+  updatedAt: Date | { toDate: () => Date };
 }
 
 interface Product {
@@ -29,7 +29,7 @@ interface Product {
   discount: number;
   supplier: string;
   url: string;
-  addedAt: any;
+  addedAt: Date | { toDate: () => Date };
 }
 
 export default function ListDetailPage() {
@@ -71,8 +71,9 @@ export default function ListDetailPage() {
       const data = await response.json();
       setList(data.list);
       setProducts(data.products);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load list');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load list';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -96,8 +97,9 @@ export default function ListDetailPage() {
 
       setMessage('Product removed from list successfully!');
       await fetchListAndProducts();
-    } catch (err: any) {
-      setMessage(err.message || 'Failed to remove product');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to remove product';
+      setMessage(errorMessage);
     }
   };
 
@@ -118,13 +120,15 @@ export default function ListDetailPage() {
       }
 
       router.push('/lists');
-    } catch (err: any) {
-      setMessage(err.message || 'Failed to delete list');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete list';
+      setMessage(errorMessage);
     }
   };
 
   useEffect(() => {
     fetchListAndProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, listId]);
 
   if (loading) {
@@ -170,8 +174,8 @@ export default function ListDetailPage() {
         <div>
           {message && (
             <div className={`mb-4 p-3 rounded-md text-sm ${message.includes('successfully')
-                ? 'bg-green-50 text-green-700 border border-green-200'
-                : 'bg-red-50 text-red-700 border border-red-200'
+              ? 'bg-green-50 text-green-700 border border-green-200'
+              : 'bg-red-50 text-red-700 border border-red-200'
               }`}>
               {message}
             </div>
@@ -227,10 +231,11 @@ export default function ListDetailPage() {
                   className="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-300"
                 >
                   <div className="relative h-40 bg-gray-100">
-                    <img
+                    <Image
                       src={product.imageUrl}
                       alt={product.name}
-                      className="w-full h-full object-contain p-2"
+                      fill
+                      className="object-contain p-2"
                     />
                     {product.discount > 0 && (
                       <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/Layout';
-import { AddToList } from '@/components/AddToList';
 import { useToast } from '@/hooks/useToast';
 import { ToastContainer } from '@/components/Toast';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -16,10 +15,12 @@ interface List {
   description: string;
   productCount: number;
   totalPrice: number;
-  createdAt: any;
-  updatedAt: any;
+  createdAt: Date | { toDate: () => Date };
+  updatedAt: Date | { toDate: () => Date };
 }
 
+// Product interface kept for potential future use
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface Product {
   id: string;
   name: string;
@@ -32,7 +33,7 @@ interface Product {
   discount: number;
   supplier: string;
   url: string;
-  addedAt: any;
+  addedAt: Date | { toDate: () => Date };
 }
 
 export default function ListsPage() {
@@ -66,8 +67,9 @@ export default function ListsPage() {
 
       const data = await response.json();
       setLists(data.lists);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load lists');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load lists';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -102,8 +104,9 @@ export default function ListsPage() {
       setNewListDescription('');
       setShowCreateForm(false);
       await fetchLists();
-    } catch (err: any) {
-      showError(err.message || 'Failed to create list');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create list';
+      showError(errorMessage);
     } finally {
       setCreatingList(false);
     }
@@ -127,13 +130,15 @@ export default function ListsPage() {
 
       success('List deleted successfully!');
       await fetchLists();
-    } catch (err: any) {
-      showError(err.message || 'Failed to delete list');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete list';
+      showError(errorMessage);
     }
   };
 
   useEffect(() => {
     fetchLists();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   return (

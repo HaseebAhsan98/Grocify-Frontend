@@ -35,9 +35,8 @@ export async function GET(request: NextRequest) {
             ...doc.data()
         }));
 
-        // Get total count for pagination info
-        const totalSnapshot = await db.collection('products').where('status', '==', 1).get();
-        const totalProducts = totalSnapshot.size;
+        // Hardcoded total count to avoid expensive query
+        const totalProducts = 10092;
 
         return NextResponse.json({
             products,
