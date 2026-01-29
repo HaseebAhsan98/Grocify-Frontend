@@ -82,8 +82,10 @@ export default function HomePage() {
       }
 
       const token = await user.getIdToken();
+      // Use higher limit for search (30) vs normal browsing (12)
+      const searchLimit = searchParams?.search ? 30 : pagination.limit;
       const params = new URLSearchParams({
-        limit: pagination.limit.toString(),
+        limit: searchLimit.toString(),
       });
 
       // Add search query if provided

@@ -89,7 +89,8 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// Search products by name prefix (efficient Firestore query)
+// Search products by name containing search term
+// This fetches products and filters them server-side for partial matches
 async function handleSearch(
     search: string,
     limit: number,
@@ -97,76 +98,43 @@ async function handleSearch(
     supplier?: string | null
 ) {
     try {
-        // Create the search end string for prefix matching
-        const searchEnd = search + '\uf8ff';
+        const searchLower = search.toLowerCase();
 
-        // Build search query - using lowercase name field for case-insensitive search
-        // Note: This requires a 'nameLower' field in your products, or you can search 'name' directly
+        // Build base query - fetch a larger batch to search through
+        // Limit to 200 to stay within free tier read limits
         let query: admin.firestore.Query = db.collection('products')
-            .where('status', '==', 1)
-            .orderBy('name')
-            .startAt(search.charAt(0).toUpperCase() + search.slice(1))
-            .endAt(search.charAt(0).toUpperCase() + search.slice(1) + '\uf8ff')
-            .limit(limit);
+            .where('status', '==', 1);
+
+        // Apply category filter if provided (reduces the set to search)
+        if (category && category !== 'all') {
+            query = query.where('category', '==', category);
+        }
+
+        // Apply supplier filter if provided
+        if (supplier) {
+            query = query.where('supplier', '==', supplier);
+        }
+
+        // Fetch products (limit to 200 for performance on free tier)
+        query = query.orderBy('createdAt', 'desc').limit(200);
 
         const snapshot = await query.get();
 
+        // Filter products where name contains the search term (case-insensitive)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let products = snapshot.docs.map((doc: any) => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-
-        // Apply additional filters client-side since Firestore limits compound queries
-        if (category && category !== 'all') {
+        const products = snapshot.docs
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            products = products.filter((p: any) => p.category === category);
-        }
-        if (supplier) {
+            .map((doc: any) => ({
+                id: doc.id,
+                ...doc.data()
+            }))
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            products = products.filter((p: any) => p.supplier === supplier);
-        }
-
-        // Also search for products where name contains the search term (case variations)
-        // Try additional queries for better coverage
-        const additionalQueries = [
-            // Lowercase start
-            db.collection('products')
-                .where('status', '==', 1)
-                .orderBy('name')
-                .startAt(search.toLowerCase())
-                .endAt(search.toLowerCase() + '\uf8ff')
-                .limit(limit),
-            // Uppercase start
-            db.collection('products')
-                .where('status', '==', 1)
-                .orderBy('name')
-                .startAt(search.toUpperCase())
-                .endAt(search.toUpperCase() + '\uf8ff')
-                .limit(limit)
-        ];
-
-        const additionalSnapshots = await Promise.all(additionalQueries.map(q => q.get()));
-
-        // Combine and deduplicate results
-        const seenIds = new Set(products.map((p: { id: string }) => p.id));
-
-        for (const additionalSnapshot of additionalSnapshots) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            additionalSnapshot.docs.forEach((doc: any) => {
-                if (!seenIds.has(doc.id)) {
-                    const product = { id: doc.id, ...doc.data() };
-                    // Apply filters
-                    if (category && category !== 'all' && product.category !== category) return;
-                    if (supplier && product.supplier !== supplier) return;
-                    products.push(product);
-                    seenIds.add(doc.id);
-                }
+            .filter((product: any) => {
+                if (!product.name) return false;
+                return product.name.toLowerCase().includes(searchLower);
             });
-        }
 
-        // Limit final results
-        products = products.slice(0, limit);
+        // Return all matching products (no artificial limit since we already filtered)
 
         return NextResponse.json({
             products,
